@@ -12,6 +12,8 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -e ".[dev]"
+      - run: python -m ruff check .
+      - run: python -m pytest -q
       - run: python -m mypy src/indiabt
         continue-on-error: true
       - name: Run release gate

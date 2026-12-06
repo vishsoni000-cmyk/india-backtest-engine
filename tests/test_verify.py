@@ -5,8 +5,25 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
+
+from scripts import verify
+
+
+@pytest.mark.parametrize("args", [("ruff", "check", "."), ("pytest", "-q")])
+def test_python_tool(args):
+    assert verify.python_tool(*args) == [sys.executable, "-m", *args]
+
+
+def test_missing_git(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["verify.py", "--phase", "auto"])
+    with patch.object(subprocess, "run", side_effect=FileNotFoundError("missing")):
+        assert verify.main() == 1
+    assert capsys.readouterr().out.strip() == (
+        "FAILED auto: could not run git branch --show-current (Git must be on PATH)"
+    )
 
 
 @pytest.mark.parametrize(
