@@ -16,9 +16,21 @@ class Failure(Exception):
     """A release check failed."""
 
 
+def python_tool(*args: str) -> list[str]:
+    return [sys.executable, "-m", *args]
+
+
+def run(command: list[str], **kwargs) -> subprocess.CompletedProcess:
+    try:
+        return subprocess.run(command, check=False, cwd=ROOT, **kwargs)
+    except FileNotFoundError as exc:
+        reason = "Git must be on PATH" if command[0] == "git" else exc.strerror or str(exc)
+        raise Failure(f"could not run {subprocess.list2cmdline(command)} ({reason})") from exc
+
+
 def git(*args: str) -> bytes:
     """Read Git output without interpreting file names as shell syntax."""
-    proc = subprocess.run(["git", *args], check=False, cwd=ROOT, capture_output=True)
+    proc = run(["git", *args], capture_output=True)
     if proc.returncode:
         raise Failure(proc.stderr.decode(errors="replace").strip())
     return proc.stdout
@@ -77,12 +89,10 @@ def checklist(phase: str) -> None:
 
 
 def verify(phase: str, check_readme: bool) -> int:
-    if subprocess.run(["ruff", "check", "."], check=False, cwd=ROOT).returncode:
+    if run(python_tool("ruff", "check", ".")).returncode:
         raise Failure("ruff check failed")
-    tests = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q"],
-        check=False,
-        cwd=ROOT,
+    tests = run(
+        python_tool("pytest", "-q"),
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
     )

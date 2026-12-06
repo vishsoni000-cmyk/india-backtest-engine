@@ -1,5 +1,7 @@
 # Phase releases
 
+All Python tools run via `python -m`, so the Python Scripts directory requires no PATH setup.
+
 1. Fetch origin, update main with a fast-forward and create the named phase branch from it. P-1 uses the first commit on main.
 2. Run Ruff and the full test suite. Tick the current README phase, stage the intended changes and inspect the staged diff and status. Keep local credentials and market data out of Git.
 3. Run `python scripts/verify.py --phase PHASE_ID`, the phase acceptance command, then `python -m pytest -q`. Fix failures and repeat before committing.
