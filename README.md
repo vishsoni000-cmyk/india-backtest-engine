@@ -21,7 +21,7 @@ Enable once with: git config core.hooksPath .githooks
 ## Build phases
 
 - [x] P-1 Repository skeleton
-- [ ] P0
+- [x] P0
 - [ ] P1
 - [ ] P2
 - [ ] P3
